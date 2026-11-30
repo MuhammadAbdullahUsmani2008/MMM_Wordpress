@@ -59,15 +59,15 @@ $mmm_causes = array(
 	array(
 		'key'         => 'camp',
 		'label'       => 'Medical camps and clinics',
-		'unit_cost'   => 600,
+		'unit_cost'   => 500,
 		'unit_name'   => 'patient seen and medicated',
 		'unit_plural' => 'patients seen and medicated',
-		'note'        => 'Consultation, diagnosis and a full course of medicine at a rural camp.',
+		'note'        => "A doctor's consultation, BP and sugar screening, and free medicines. Our doctors volunteer their time, so every rupee goes directly into patient care.",
 	),
 	array(
 		'key'         => 'ration',
 		'label'       => 'Food parcels',
-		'unit_cost'   => 12000,
+		'unit_cost'   => 12500,
 		'unit_name'   => 'family fed for a month',
 		'unit_plural' => 'families fed for a month',
 		'note'        => 'A month of staple food for a displaced household, built around what can be cooked in a shelter.',
