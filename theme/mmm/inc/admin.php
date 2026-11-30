@@ -335,6 +335,14 @@ function mmm_sanitize_section( $value, $spec, $stored = null ) {
 	$children = $spec['children'] ?? null;
 
 	if ( empty( $spec['repeatable'] ) ) {
+		// The form always renders a single-row section's fields at index 0
+		// (mmm_admin_rows() wraps the stored row the same way), so the posted
+		// value arrives as array( 0 => array( field => value, ... ) ). Unwrap
+		// that here or every field below fails its array_key_exists() check
+		// and the section saves empty.
+		if ( is_array( $value ) && array_key_exists( 0, $value ) && is_array( $value[0] ) ) {
+			$value = $value[0];
+		}
 		if ( ! is_array( $value ) ) {
 			return is_array( $stored ) ? $stored : array();
 		}
