@@ -355,6 +355,10 @@ function mmm_social_feed_tabs() {
 .mmm-feed-tabs__tab:focus-visible{outline:2px solid #075BD6;outline-offset:2px}
 .mmm-feed-tabs__panel{margin-top:1.5rem;min-width:0}
 .mmm-feed-tabs__panel[hidden]{display:none}
+.mmm-feed-tabs__load-more{display:flex;justify-content:center;margin-top:1.25rem}
+.mmm-feed-tabs__load-more button{border:none;border-radius:9999px;background:#075BD6;color:#fff;font-weight:700;font-size:.92rem;line-height:1;padding:.75rem 1.75rem;cursor:pointer;transition:background-color .2s,transform .2s}
+.mmm-feed-tabs__load-more button:hover{background:#003475}
+.mmm-feed-tabs__load-more button:focus-visible{outline:2px solid #075BD6;outline-offset:2px}
 </style>
 <script>
 (function(){
@@ -384,6 +388,43 @@ function mmm_social_feed_tabs() {
 			if(next){e.preventDefault();select(next,true);}
 		});
 	});
+
+	// "Load more" — the feed plugin's own free tier has no pagination, so this shows
+	// the first batch of each feed's already-rendered posts and reveals the rest a
+	// few at a time, client-side, with no extra requests to the server. The plugin
+	// marks each post with this class itself, but only once its own script runs, so
+	// we poll briefly rather than assume the posts are tagged by the time we run.
+	var BATCH = 3;
+	function setUpLoadMore(panel) {
+		if (panel.dataset.mmmLoadMoreDone) { return true; }
+		var items = [].slice.call(panel.querySelectorAll('.esf-feed-reveal-item'));
+		if (!items.length) { return false; }
+		panel.dataset.mmmLoadMoreDone = '1';
+		if (items.length <= BATCH) { return true; }
+		var shown = BATCH;
+		items.forEach(function(item,i){ if (i >= shown) { item.style.display = 'none'; } });
+		var wrap = document.createElement('div');
+		wrap.className = 'mmm-feed-tabs__load-more';
+		var btn = document.createElement('button');
+		btn.type = 'button';
+		btn.textContent = 'Load more';
+		wrap.appendChild(btn);
+		panel.appendChild(wrap);
+		btn.addEventListener('click', function(){
+			var next = Math.min(shown + BATCH, items.length);
+			for (var i = shown; i < next; i++) { items[i].style.display = ''; }
+			shown = next;
+			if (shown >= items.length) { wrap.remove(); }
+		});
+		return true;
+	}
+	var panels = [].slice.call(root.querySelectorAll('.mmm-feed-tabs__panel'));
+	var tries = 0;
+	(function poll(){
+		panels = panels.filter(function(panel){ return !setUpLoadMore(panel); });
+		tries++;
+		if (panels.length && tries < 40) { setTimeout(poll, 250); }
+	})();
 })();
 </script>
 	<?php
